@@ -11,7 +11,7 @@ public class Projectile : MonoBehaviour
         if (speed == 0) return;
         Vector3 force = transform.right * speed;
 
-        gameObject.GetComponent<Rigidbody2D>().velocity = force;
+        gameObject.GetComponent<Rigidbody2D>().linearVelocity = force;
         //print(gameObject.GetComponent<Rigidbody2D>().velocity.ToString());
         Destroy(this, 5);
     }
