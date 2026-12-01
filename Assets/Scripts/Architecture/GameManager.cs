@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -20,6 +19,7 @@ public class GameManager : MonoBehaviour
         {
             _instance = this;
             DontDestroyOnLoad(gameObject);
+            cfg = GetComponent<Config>();
         }
         else
         {
@@ -27,28 +27,27 @@ public class GameManager : MonoBehaviour
         }
     }
     #endregion
+
     Config cfg;
-    public List<Player> playerList;
+    public List<Player> playerList = new List<Player>();
 
-    public Plane m_Plane; 
+    public Plane m_Plane;
 
-    // Start is called before the first frame update
-    void Start()
-    {
-        cfg = GetComponent<Config>();
-        playerList = new List<Player>();
-
-    }
     public void RegisterPlayerControl(Player p)
     {
-        p.cfg.ch_deadzone = cfg.ch_deadzone;
-        p.cfg.ch_fade = cfg.ch_fade;
+        if (!p) return;
 
-        playerList.Add(p);
+        if (cfg && p.cfg)
+        {
+            p.cfg.ch_deadzone = cfg.ch_deadzone;
+            p.cfg.ch_fade = cfg.ch_fade;
+        }
+
+        if (!playerList.Contains(p)) playerList.Add(p);
     }
+
     public void deRegisterPlayerControl(Player p)
     {
         playerList.Remove(p);
     }
 }
-

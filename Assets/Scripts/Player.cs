@@ -1,28 +1,24 @@
-﻿using System;
-using UnityEditor;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using static MasterInput;
 
 public class Player : MonoBehaviour, IPlayerActions
 {
-    public Ray reyyyy;
     public MasterInput inputActions;
     public Config cfg;
 
-    Rigidbody2D rb;
-    SpriteRenderer sr;
-
-    bool facing = false;// 0 if left 1 if right
     public float range = 1f;
-    [SerializeField]
-    Vector2 move;
-    [SerializeField]
-    public Vector2 aim;
 
-    InputAction.CallbackContext _ctx;
+    [SerializeField] Vector2 move;
+    [SerializeField] public Vector2 aim;
+    [SerializeField] bool gamepadAim;
 
-    [SerializeField]GameObject crosshair, weapon, self;
+    [SerializeField] GameObject crosshair, weapon, self;
+
+    Rigidbody2D rb;
+    bool facing = false; // false = right, true = left
+    Crosshair crosshairAim;
+
     private void Awake()
     {
         inputActions = new MasterInput();
@@ -34,100 +30,77 @@ public class Player : MonoBehaviour, IPlayerActions
         inputActions.Player.Aim.canceled += OnAim;
 
         inputActions.Player.Attack.performed += OnAttack;
-        inputActions.Player.Attack.canceled -= OnAttack;
     }
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        sr = GetComponent<SpriteRenderer>();
-        //crosshair = transform.GetChild(0).gameObject;
-        //weapon = transform.GetChild(1).gameObject;        
-
         cfg = GetComponent<Config>();
+        crosshairAim = crosshair ? crosshair.GetComponent<Crosshair>() : null;
 
-        GameManager.Instance.RegisterPlayerControl(this);
+        if (GameManager.Instance) GameManager.Instance.RegisterPlayerControl(this);
     }
 
     private void OnEnable()
     {
         inputActions.Enable();
     }
+
     private void OnDisable()
     {
         inputActions.Disable();
     }
+
     private void Update()
     {
-        try
-        {
-            crosshair.GetComponent<Crosshair>().Aim(_ctx);
-        }
-        catch (Exception)
-        {
-        }
-        
+        if (!crosshairAim) return;
+        crosshairAim.UpdateAim(aim, gamepadAim);
+        CheckAndFlip();
     }
+
     private void FixedUpdate()
     {
         Move(move);
     }
+
     private void Move(Vector2 move)
     {
         rb.MovePosition(rb.position + move * Time.fixedDeltaTime);
     }
-    
+
+    // Compares world X so mouse and stick aim flip the sprite the same way.
     private void CheckAndFlip()
     {
-        bool nextFacing;
-        if (crosshair.transform.localPosition.x < 0) nextFacing = true;
-        else { nextFacing = false; }
+        bool nextFacing = crosshair.transform.position.x < transform.position.x;
+        if (nextFacing == facing) return;
 
-        if (nextFacing != facing)
+        facing = nextFacing;
+        self.GetComponent<Actor>().Flip(nextFacing);
+
+        var wp = weapon.GetComponent<Actor>();
+        if (wp)
         {
-            facing = nextFacing;
-
-            self.GetComponent<Actor>().Flip(nextFacing);
-
-            var wp = weapon.GetComponent<Actor>();
-            if (wp)
-            {
-                wp.Flip(nextFacing);
-                wp.ReverseRenderOrder();
-            }
+            wp.Flip(nextFacing);
+            wp.ReverseRenderOrder();
         }
     }
 
-    #region GUI
-
-    void OnGui()
-    {
-    }
-
-    //void OnDrawGizmos()
-    //{
-    //    // Draws a 5 unit long red line in front of the object
-    //    Gizmos.color = Color.red;
-    //    Gizmos.DrawRay(Camera.main.transform.position, reyyyy.direction);
-    //    print(reyyyy.direction.ToString());
-    //}
-
-    #endregion
     #region IPlayerActions
     public void OnMovement(InputAction.CallbackContext ctx)
     {
         move = ctx.ReadValue<Vector2>();
     }
+
+    // Store plain values, not the CallbackContext, so Update can read them every frame.
     public void OnAim(InputAction.CallbackContext ctx)
     {
-        CheckAndFlip();
-        _ctx = ctx;
+        aim = ctx.ReadValue<Vector2>();
+        gamepadAim = ctx.control.shortDisplayName == "RS";
     }
 
     public void OnAttack(InputAction.CallbackContext context)
     {
         weapon.GetComponent<Weapon>().Attack();
     }
-
     #endregion
 }

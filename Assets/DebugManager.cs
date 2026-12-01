@@ -1,6 +1,5 @@
-﻿#if (UNITY_EDITOR)
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 public class DebugManager : MonoBehaviour
@@ -29,19 +28,17 @@ public class DebugManager : MonoBehaviour
     }
     #endregion
 
-    public List<string> debugVars;
+    public List<string> debugVars = new List<string>();
 
     private void Update()
     {
         debugVars.Clear();
     }
 
-
+    // Calls compile to nothing in player builds, so arguments are not evaluated there.
+    [Conditional("UNITY_EDITOR")]
     public void Deboog(string key, object value)
     {
-        debugVars.Add(key + ": " + value.ToString());
+        debugVars.Add(key + ": " + value);
     }
-
 }
-
-#endif

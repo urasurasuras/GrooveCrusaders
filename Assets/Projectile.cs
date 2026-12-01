@@ -1,32 +1,30 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Projectile : MonoBehaviour
 {
     public GameObject owner;
     public float speed;
+    public float lifetime = 5f;
+
+    Rigidbody2D rb;
+
     private void Start()
     {
+        rb = GetComponent<Rigidbody2D>();
+        Destroy(gameObject, lifetime);
+
         if (speed == 0) return;
-        Vector3 force = transform.right * speed;
-
-        gameObject.GetComponent<Rigidbody2D>().linearVelocity = force;
-        //print(gameObject.GetComponent<Rigidbody2D>().velocity.ToString());
-        Destroy(this, 5);
+        rb.linearVelocity = transform.right * speed;
     }
 
-    // Update is called once per frame
-    void Update()
+    // 2D physics: the projectile has a trigger Collider2D on the prefab.
+    private void OnTriggerEnter2D(Collider2D other)
     {
-    }
-    private void OnTriggerEnter(Collider collision)
-    {
-        if (collision.CompareTag("Player"))
+        if (owner && other.gameObject == owner) return;
+
+        if (other.CompareTag("Player"))
         {
             print("HIT");
         }
-        //Instantiate(particle);
-        //gameObject.SetActive(false);
     }
 }
