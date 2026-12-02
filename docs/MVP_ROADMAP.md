@@ -4,23 +4,24 @@ Working plan for Claude and the user. Edit freely. Each step is one bounded task
 Status: `[ ]` todo, `[~]` code written but not verified in the Unity editor, `[x]` verified in editor.
 Only one step is "Current" at a time.
 
-Source of truth for scope: `CLAUDE.md` section 2. If this file and CLAUDE.md disagree, CLAUDE.md wins.
+This file is the single source of truth for the MVP plan and status. `CLAUDE.md` holds only the scope rules and guardrails (section 2) and links here; if they disagree on scope rules, CLAUDE.md wins.
 
 ---
 
 ## Current step
 
-**Phase 0, step 0.1** — verify the Unity 6 upgrade in the editor (host machine).
+**Phase 0, steps 0.2–0.4** — finish Foundation (0.2 awaiting editor check; 0.3 and 0.4 next). In parallel the user verifies 2.1 and 2.5 in the editor with a test enemy (`Targetable` + `Health`).
 
 ---
 
 ## Phase 0: Foundation (Unity 6)
 
-- [x] **0.1 Unity 6 opens clean.** Pinned to Unity 6000.3.15f1 (confirmed in `ProjectSettings/ProjectVersion.txt` on branch `unity6-upgrade-desktop`, from commit `79b95ee`). CLAUDE.md still says 6000.0 LTS and needs updating (not changed yet).
+- [x] **0.1 Unity 6 opens clean.** Pinned to Unity 6000.3.15f1 (confirmed in `ProjectSettings/ProjectVersion.txt` on branch `unity6-upgrade-desktop`, from commit `79b95ee`).
   - Done when: project opens with zero compile errors and zero console errors on the host editor.
   - Files: `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`.
-- [~] **0.2 Package check.** Confirm `com.unity.inputsystem` (1.8+), URP, 2D packages are installed at compatible versions.
-  - Done when: Package Manager lists them with no errors.
+- [~] **0.2 Package check and URP 2D.** Input System 1.19.0 and the 2D packages are fine. URP 17.3.0 added to the manifest; URP Asset, 2D Renderer and global settings created and assigned; `Stage2DMaterial` replaces the Standard-shader `Default-Material` on `Plane` and `Cube` (would render pink).
+  - Done when: Package Manager lists them with no errors and `SampleScene` renders correctly (no pink) in the editor.
+  - Optional cleanup: delete unused `Assets/New Material.mat` (Standard shader).
 - [ ] **0.3 Legacy warnings.** Replace `FindObjectOfType` with `FindFirstObjectByType` and `velocity` with `linearVelocity`.
   - Files: grep `Assets/` for those names.
   - Done when: zero deprecation warnings in the console.
@@ -65,7 +66,9 @@ Source of truth for scope: `CLAUDE.md` section 2. If this file and CLAUDE.md dis
 - [~] **2.5 Instant lock-on attack (replaces projectiles).** No travel time. The soft-lock target (within range) is highlighted. Clicking attacks that target directly.
   - Attack resolves the same frame as the click, against `CurrentTarget`. No projectile is spawned.
   - Replaces `Projectile` for the MVP. Leave `Projectile.cs` in place until this is verified, then remove it.
+  - Code written: `Health.cs` (new), `Weapon.Attack` damages `Crosshair.CurrentTarget` within `attackRange`. `projectilePrefab` field removed.
   - Done when: hovering an enemy in range highlights it, clicking damages it on the same frame, and a test enemy loses HP.
+  - Test setup: add a sprite object with `Targetable` and `Health` to the scene.
 
 ## Phase 3: Combat feel
 
@@ -101,13 +104,13 @@ Source of truth for scope: `CLAUDE.md` section 2. If this file and CLAUDE.md dis
 
 ## Open questions for the user
 
-1. ~~Unity version~~ **Resolved:** 6000.3.15f1. Update CLAUDE.md to match (not done yet; say the word).
+1. ~~Unity version~~ **Resolved:** 6000.3.15f1. CLAUDE.md updated.
 2. Prototype track: **Resolved.** "No Pants Dance" is not in the project, so a different placeholder will be used. BPM is unknown and will be set in the Inspector later (step 1.2).
 3. ~~Dash input~~ **Resolved:** Spacebar, as a generic movement ability (step 2.4). Guitarist dash is the first one.
 4. ~~SFX files~~ **Resolved:** none exist. Use clearly marked `PLACEHOLDER_` tones generated in code (step 3.3).
 
 ## Working rules
 
-- Code changes are checked by reading, because the Unity editor is not in this container. Each step is marked `[~]` until the user verifies it in the editor.
+- The editor is installed on the host (`/home/uras/Unity/Hub/Editor/6000.3.15f1/Editor/Unity`) and can compile headless when the project is not open. The cloud container has no editor, so code there is checked by reading. Each step stays `[~]` until the user verifies it in the editor.
 - Do not start Phase N+1 until Phase N is `[x]` or the user says to skip.
 - Commits go to branch `unity6-upgrade-desktop` only when the user asks.
