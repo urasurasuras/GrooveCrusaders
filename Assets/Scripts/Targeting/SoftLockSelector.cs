@@ -1,26 +1,29 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Pure selection logic: nearest candidate within radius, or null.
-public static class SoftLockSelector
+namespace GrooveCrusaders.Targeting
 {
-    public static Targetable Pick(Vector2 aimPoint, IReadOnlyList<Targetable> candidates, float radius)
+    // Pure selection logic: nearest candidate within radius, or null.
+    public static class SoftLockSelector
     {
-        Targetable best = null;
-        float bestSqr = radius * radius;
-
-        for (int i = 0; i < candidates.Count; i++)
+        public static Targetable Pick(Vector2 aimPoint, IReadOnlyList<Targetable> candidates, float radius)
         {
-            Targetable c = candidates[i];
-            if (!c) continue;
+            Targetable best = null;
+            float bestSqr = radius * radius;
 
-            float sqr = ((Vector2)c.transform.position - aimPoint).sqrMagnitude;
-            if (sqr <= bestSqr)
+            for (int i = 0; i < candidates.Count; i++)
             {
-                bestSqr = sqr;
-                best = c;
+                Targetable c = candidates[i];
+                if (!c) continue;
+
+                float sqr = ((Vector2)c.transform.position - aimPoint).sqrMagnitude;
+                if (sqr <= bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = c;
+                }
             }
+            return best;
         }
-        return best;
     }
 }

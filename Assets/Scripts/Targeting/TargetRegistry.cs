@@ -1,27 +1,30 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Live list of soft-lock candidates. Targetable adds and removes itself.
-public static class TargetRegistry
+namespace GrooveCrusaders.Targeting
 {
-    static readonly List<Targetable> targets = new List<Targetable>();
-
-    public static IReadOnlyList<Targetable> All => targets;
-
-    public static void Register(Targetable t)
+    // Live list of soft-lock candidates. Targetable adds and removes itself.
+    public static class TargetRegistry
     {
-        if (!targets.Contains(t)) targets.Add(t);
-    }
+        static readonly List<Targetable> targets = new List<Targetable>();
 
-    public static void Unregister(Targetable t)
-    {
-        targets.Remove(t);
-    }
+        public static IReadOnlyList<Targetable> All => targets;
 
-    // Clears stale entries if domain reload is disabled in the editor.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetOnLoad()
-    {
-        targets.Clear();
+        public static void Register(Targetable t)
+        {
+            if (!targets.Contains(t)) targets.Add(t);
+        }
+
+        public static void Unregister(Targetable t)
+        {
+            targets.Remove(t);
+        }
+
+        // Clears stale entries if domain reload is disabled in the editor.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOnLoad()
+        {
+            targets.Clear();
+        }
     }
 }

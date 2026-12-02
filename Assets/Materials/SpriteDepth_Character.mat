@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Stage2DMaterial
-  m_Shader: {fileID: 4800000, guid: 8c3bb6de0c0e7c047b65c077249507e5, type: 3}
+  m_Name: SpriteDepth_Character
+  m_Shader: {fileID: 4800000, guid: a41c7e08d92b4f5e8b36c0f17d2e9a54, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs: []
     m_Ints: []
-    m_Floats: []
-    m_Colors:
-    - _Color: {r: 0.2, g: 0.2, b: 0.25, a: 1}
+    m_Floats:
+    - _Cutoff: 0.5
+    m_Colors: []
     m_BuildTextureStacks: []

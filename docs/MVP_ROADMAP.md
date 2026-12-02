@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Phase 0, steps 0.2–0.4** — finish Foundation (0.2 awaiting editor check; 0.3 and 0.4 next). In parallel the user verifies 2.1 and 2.5 in the editor with a test enemy (`Targetable` + `Health`).
+**Editor verification pass** — Phase 0 and steps 2.1–2.3, 2.5 are code-complete (`[~]`). User checks the console, the 2.5D scene (0.6), a Development Build, and soft-lock/attack/movement with a test enemy (`Targetable` + `Health`). Next to build: Phase 1 (BeatTracker; needs the user's placeholder track), 2.4 (dash), 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -19,14 +19,19 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 - [x] **0.1 Unity 6 opens clean.** Pinned to Unity 6000.3.15f1 (confirmed in `ProjectSettings/ProjectVersion.txt` on branch `unity6-upgrade-desktop`, from commit `79b95ee`).
   - Done when: project opens with zero compile errors and zero console errors on the host editor.
   - Files: `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`.
-- [~] **0.2 Package check and URP 2D.** Input System 1.19.0 and the 2D packages are fine. URP 17.3.0 added to the manifest; URP Asset, 2D Renderer and global settings created and assigned; `Stage2DMaterial` replaces the Standard-shader `Default-Material` on `Plane` and `Cube` (would render pink).
+- [~] **0.2 Package check and URP 2D.** Input System 1.19.0 and the 2D packages are fine. URP 17.3.0 added to the manifest; URP Asset, 2D Renderer and global settings created and assigned; The old Plane/Cube and `Stage2DMaterial` are gone (scene rebuilt in 0.6).
   - Done when: Package Manager lists them with no errors and `SampleScene` renders correctly (no pink) in the editor.
-  - Optional cleanup: delete unused `Assets/New Material.mat` (Standard shader).
-- [ ] **0.3 Legacy warnings.** Replace `FindObjectOfType` with `FindFirstObjectByType` and `velocity` with `linearVelocity`.
-  - Files: grep `Assets/` for those names.
+- [~] **0.3 Legacy warnings.** Replace `FindObjectOfType` with `FindFirstObjectByType` and `velocity` with `linearVelocity`.
+  - Grep of `Assets/` finds no `FindObjectOfType` or `.velocity` left; only the console check remains.
   - Done when: zero deprecation warnings in the console.
-- [ ] **0.4 Build guard.** Wrap `DebugManager` calls in `Crosshair` and `Debooger` so standalone builds compile.
+- [~] **0.4 Build guard.** Removed the legacy `DebugManager`, `Debooger` and `ExampleEditorWindow` (and the scene component), which were the only build blockers.
   - Done when: a Development Build compiles on the host.
+
+- [~] **0.5 Cleanup.** Scripts moved into `Scripts/<Folder>` with `GrooveCrusaders.<Folder>` namespaces; dead code, BOMs, `SpriteController`, `New Material.mat`, `Projectile` removed; `deRegisterPlayerControl` renamed `DeregisterPlayerControl`.
+  - Done when: project compiles in the editor and the scene/prefab references (Player, Weapon, Actor, GameManager, Config) are intact.
+
+- [~] **0.6 2.5D scene setup.** Flat floor, camera-matched billboards, depth-based ordering (`SpriteLitDepth`, `CameraRig`, `Billboard`), Ground collider/layer, player prefab child order fixed. Floor is a 16x8 tilemap, wall 16x2 on the floor's back edge, camera at (0,-3.5,-9) pitch 20 (edit `CameraRig.pitch`). All transforms are scale 1 (size via sprite PPU and collider sizes; see CLAUDE.md). The guitar layers behind the body when the player faces left via `Actor.SetBehind` (local Z), not sorting order. Needs editor check.
+  - Done when: player always draws in front of floor and wall, walking behind a test enemy flips overlap by Y with no sorting orders, and changing `CameraRig.pitch` re-aims everything.
 
 ## Phase 1: Rhythm core (beat tracker)
 
@@ -55,9 +60,9 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 - [~] **2.1 Soft-lock targeting.** Code exists: `Targeting/SoftLockSelector`, `TargetRegistry`, `Targetable`, `Crosshair`. Not verified.
   - Done when: hovering an enemy within 0.75 units highlights it; leaving clears it.
-- [ ] **2.2 Depth consistency.** Fix mouse `mouseDepth = -0.1` vs gamepad z = 0 (see notes in chat).
+- [~] **2.2 Depth consistency.** Gamepad crosshair now placed in world XY at `mouseDepth` (code done). Fix mouse `mouseDepth = -0.1` vs gamepad z = 0 (see notes in chat).
   - Done when: soft-lock picks the same target with mouse and gamepad at the same spot.
-- [ ] **2.3 8-direction movement.** Confirm `Player.Move` normalizes diagonal input.
+- [~] **2.3 8-direction movement.** `Player.Move` now clamps input to magnitude 1 and uses a `moveSpeed` Inspector field (default 1, same as before).
   - Done when: diagonal speed equals straight speed.
 - [ ] **2.4 Generic movement ability, Spacebar.** Build a reusable movement-ability slot, bound to Space. The Lead Guitarist's dash is the first ability in it.
   - Design: an `Ability` base (cooldown, duration, i-frames) with a `Dash` subclass. `Player` holds one movement-ability slot, so other classes can swap in their own later.
@@ -65,10 +70,14 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
   - Done when: Space dashes a fixed distance, damage is ignored during i-frames, and cooldown blocks a second dash.
 - [~] **2.5 Instant lock-on attack (replaces projectiles).** No travel time. The soft-lock target (within range) is highlighted. Clicking attacks that target directly.
   - Attack resolves the same frame as the click, against `CurrentTarget`. No projectile is spawned.
-  - Replaces `Projectile` for the MVP. Leave `Projectile.cs` in place until this is verified, then remove it.
+  - `Projectile.cs`, its prefab and `lite.png` are deleted.
   - Code written: `Health.cs` (new), `Weapon.Attack` damages `Crosshair.CurrentTarget` within `attackRange`. `projectilePrefab` field removed.
   - Done when: hovering an enemy in range highlights it, clicking damages it on the same frame, and a test enemy loses HP.
   - Test setup: add a sprite object with `Targetable` and `Health` to the scene.
+
+- [ ] **2.6 Camera follow (option).** `CameraRig` gets a follow mode (toggle): off = fixed stage camera (current), on = follows the player with smoothing and optional stage-bounds clamp. Offset and pitch stay editable fields; billboards keep reading `CameraRig.Pitch`.
+  - Done when: toggling follow in the Inspector makes the camera track the player without affecting depth sorting or mouse aiming.
+  - Long-term (not MVP): multi-player. Follow target becomes a list; camera centres on the group's bounds and zooms/dollies to keep all players in frame. Build the follow target as a list from the start so this is an extension, not a rewrite.
 
 ## Phase 3: Combat feel
 
