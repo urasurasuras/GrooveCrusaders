@@ -23,7 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### MVP Deliverables Checklist
 1. **Engine Migration (Unity 2019.4 -> Unity 6)**
-   - [ ] Upgrade project to **Unity 6 (6000.0 LTS)** and verify package compatibility (`com.unity.inputsystem`, `com.unity.render-pipelines.universal`, 2D feature set).
+   - [ ] Upgrade project to **Unity 6 (6000.3.15f1)** and verify package compatibility (`com.unity.inputsystem`, `com.unity.render-pipelines.universal`, 2D feature set).
    - [ ] Convert materials/shaders to **URP 2D** if migrating from Built-in RP (enables 2D Lights and beat-pulsing stage lighting).
    - [ ] Fix legacy 2019.4 compilation/deprecation warnings (Input System API updates, `FindFirstObjectByType` vs `FindObjectOfType`, etc.).
 2. **Core Rhythm & Audio System**
@@ -59,7 +59,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 3. Environment, Build & Unity Rules
 
-* **Unity Version:** **Unity 6 (6000.0 LTS)** (upgraded from 2019.4.4f1; check `ProjectSettings/ProjectVersion.txt` after Hub migration).
+* **Unity Version:** **Unity 6 (6000.3.15f1)** (upgraded from 2019.4.4f1; the value in `ProjectSettings/ProjectVersion.txt` is authoritative).
+* **Prototype track:** placeholder only, not yet chosen. Never commit a licensed track. Replace with a release-licensed track before release.
+* **Attack design (planned):** no projectiles for the MVP. Soft-lock highlights the target in range, and a click attacks it instantly. An on-beat hit triggers a split-second global slow-motion of all entities, while music and the beat clock stay at normal speed.
+* **BPM:** the beat tracker's BPM and start offset are editable Inspector fields (`BeatTracker`, planned), not hard-coded.
+* **Audio placeholders:** no SFX files exist yet. Placeholder sounds are generated in code (`AudioClip.Create`), named with a `PLACEHOLDER_` prefix, and must be replaced with real files later.
+* **Roadmap:** the live plan is `docs/MVP_ROADMAP.md`. Update it when a step changes status.
+* **Keep this file current:** treat CLAUDE.md like a README. When the Unity version, a package, a feature, a key binding, or a folder changes, update the matching section here in the same change.
+* **Movement ability:** Spacebar triggers the generic movement ability slot. The Lead Guitarist's dash is the first ability in it (planned, roadmap step 2.4).
 * **Render Pipeline:** **Universal Render Pipeline (URP) with 2D Renderer** (recommended for 2.5D stage lighting, post-processing bloom on electric beams, and hit-flash shaders).
 * **Key Packages:** New Input System (`com.unity.inputsystem` 1.8+), Universal RP (`com.unity.render-pipelines.universal`), 2D Tilemap / Pixel Perfect / PSD Importer / 2D Animation, Test Framework.
 * **Existing Scene:** `Assets/Scenes/SampleScene.unity`.
