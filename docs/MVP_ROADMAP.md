@@ -16,10 +16,10 @@ Source of truth for scope: `CLAUDE.md` section 2. If this file and CLAUDE.md dis
 
 ## Phase 0: Foundation (Unity 6)
 
-- [~] **0.1 Unity 6 opens clean.** Pinned to Unity 6000.3.15f1 (confirmed in `ProjectSettings/ProjectVersion.txt` on branch `unity6-upgrade-desktop`, from commit `79b95ee`). CLAUDE.md still says 6000.0 LTS and needs updating (not changed yet).
+- [x] **0.1 Unity 6 opens clean.** Pinned to Unity 6000.3.15f1 (confirmed in `ProjectSettings/ProjectVersion.txt` on branch `unity6-upgrade-desktop`, from commit `79b95ee`). CLAUDE.md still says 6000.0 LTS and needs updating (not changed yet).
   - Done when: project opens with zero compile errors and zero console errors on the host editor.
   - Files: `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`.
-- [ ] **0.2 Package check.** Confirm `com.unity.inputsystem` (1.8+), URP, 2D packages are installed at compatible versions.
+- [~] **0.2 Package check.** Confirm `com.unity.inputsystem` (1.8+), URP, 2D packages are installed at compatible versions.
   - Done when: Package Manager lists them with no errors.
 - [ ] **0.3 Legacy warnings.** Replace `FindObjectOfType` with `FindFirstObjectByType` and `velocity` with `linearVelocity`.
   - Files: grep `Assets/` for those names.
@@ -62,7 +62,7 @@ Source of truth for scope: `CLAUDE.md` section 2. If this file and CLAUDE.md dis
   - Design: an `Ability` base (cooldown, duration, i-frames) with a `Dash` subclass. `Player` holds one movement-ability slot, so other classes can swap in their own later.
   - Input: add a `Movement Ability` action bound to Space in `Master Input.inputactions`, then regenerate `Master Input.cs` in the editor (do not hand-edit).
   - Done when: Space dashes a fixed distance, damage is ignored during i-frames, and cooldown blocks a second dash.
-- [ ] **2.5 Instant lock-on attack (replaces projectiles).** No travel time. The soft-lock target (within range) is highlighted. Clicking attacks that target directly.
+- [~] **2.5 Instant lock-on attack (replaces projectiles).** No travel time. The soft-lock target (within range) is highlighted. Clicking attacks that target directly.
   - Attack resolves the same frame as the click, against `CurrentTarget`. No projectile is spawned.
   - Replaces `Projectile` for the MVP. Leave `Projectile.cs` in place until this is verified, then remove it.
   - Done when: hovering an enemy in range highlights it, clicking damages it on the same frame, and a test enemy loses HP.
