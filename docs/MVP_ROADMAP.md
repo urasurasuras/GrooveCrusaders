@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Phase 3: combat feel** (step 2.2 still open) — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is done (editor log shows `OnBeat` and `OffBeat` from real clicks). Open: 1.1 (user picks the track and BPM). 2.6 (camera follow) is done. Next to build: Phase 3. The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Phase 3: combat feel** — 3.1–3.4 are `[~]`, waiting for the user to try them (step 2.2 still open) — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is done (editor log shows `OnBeat` and `OffBeat` from real clicks). Open: 1.1 (user picks the track and BPM). 2.6 (camera follow) is done. Next to build: Phase 4. The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -88,14 +88,17 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Phase 3: Combat feel
 
-- [ ] **3.1 Off-beat attack.** Instant hit on the locked target. Weak electric spark, low damage, no penalty.
-- [ ] **3.2 On-beat attack.** Instant hit on the locked target. High damage as a thick lightning beam. Chain/ricochet hook for pedal mods (no chain yet).
-- [ ] **3.3 On-beat slow-mo.** On an on-beat hit, a split-second global slow-motion: every entity (player, enemies, projectiles, effects) slows, then returns to normal. Inspired by the beat-em-up rhythm games.
+- [~] **3.1 Off-beat attack.** Instant hit on the locked target. Weak electric spark, low damage, no penalty.
+- [~] **3.2 On-beat attack.** Instant hit on the locked target. High damage as a thick lightning beam. Chain/ricochet hook for pedal mods (no chain yet).
+- [~] **3.3 On-beat slow-mo.** On an on-beat hit, a split-second global slow-motion: every entity (player, enemies, projectiles, effects) slows, then returns to normal. Inspired by the beat-em-up rhythm games.
   - Use a global time-scale controller, not `Time.timeScale` alone. Music and beat tracking stay on `dspTime`, so the rhythm does not slow down.
   - Duration and strength are Inspector fields (e.g., about 0.15 s at 0.2x).
   - Done when: an on-beat hit slows all entities for the set duration, the music and beat ring keep normal speed, and normal speed returns.
-- [ ] **3.4 Juice.** Screen shake, enemy hit-flash (color swap via `Targetable` pattern), synced riff SFX on on-beat hits.
+  - Code: `Architecture/SlowMotion` on `GameManager`; strength and length are in the weapon data, `durationMultiplier` on the component.
+- [~] **3.4 Juice.** Screen shake, enemy hit-flash (color swap via `Targetable` pattern), synced riff SFX on on-beat hits.
   - SFX: no files exist yet. Use placeholders, clearly marked. Unity ships no sound clips, so generate short tones in code with `AudioClip.Create` (sine blips). Name every one with a `PLACEHOLDER_` prefix and tag it in the Inspector so it's obvious. Replace later with real files.
+  - Code: `Rendering/CameraShake` on `Main Camera`, `Targetable.Flash`, `Combat/PlaceholderSfx` (`PLACEHOLDER_Zap`, `PLACEHOLDER_Riff`).
+  - 3.1–3.4 passed a Play mode test with scripted attacks (2026-12-03); user check of look, sound and feel pending. Numbers are in `Assets/Data/ElectricGuitar.asset`. Chain hook: `Weapon.OnHit`.
 
 ## Phase 4: Enemies and missions
 

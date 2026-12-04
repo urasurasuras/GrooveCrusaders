@@ -118,9 +118,9 @@ namespace GrooveCrusaders.Characters
 
         public void OnAttack(InputAction.CallbackContext context)
         {
-            // Timing is only logged for now; Phase 3 gives on-beat and off-beat attacks different effects.
-            if (hitWindow) Debug.Log($"Attack {hitWindow.Classify()}", this);
-            weaponComp.Attack();
+            HitTiming timing = hitWindow ? hitWindow.Classify() : HitTiming.OffBeat;
+            Debug.Log($"Attack {timing}", this);
+            weaponComp.Attack(timing);
         }
 
         public void OnMovementAbility(InputAction.CallbackContext context)

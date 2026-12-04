@@ -1,3 +1,7 @@
+using System;
+using GrooveCrusaders.Architecture;
+using GrooveCrusaders.Rendering;
+using GrooveCrusaders.Rhythm;
 using GrooveCrusaders.Targeting;
 using UnityEngine;
 
@@ -8,18 +12,35 @@ namespace GrooveCrusaders.Combat
     {
         public float rotationDZ;
 
-        [SerializeField] float attackDamage = 1f;
-        [SerializeField] float attackRange = 6f; // world units from owner to target
+        [SerializeField] WeaponData data;
 
         Transform owner;
         Transform crosshair;
         Crosshair aim;
+        AudioSource audioSource;
+        Material effectMaterial;
+        AudioClip offBeatClip, onBeatClip;
+
+        // Raised after each hit, before damage is applied. Hook for pedal mods such as chain bounces.
+        public event Action<Targetable, HitTiming> OnHit;
 
         void Start()
         {
             owner = transform.parent;
             crosshair = owner.GetChild(0); // prefab contract: Sprite Holder child 0 is the crosshair
             aim = crosshair.GetComponent<Crosshair>();
+            effectMaterial = crosshair.GetComponent<SpriteRenderer>().sharedMaterial; // unlit, no depth write
+
+            if (!data)
+            {
+                Debug.LogWarning("Weapon has no WeaponData; using defaults.", this);
+                data = ScriptableObject.CreateInstance<WeaponData>();
+            }
+
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            offBeatClip = data.offBeat.sfx ? data.offBeat.sfx : PlaceholderSfx.Create("Zap", 0.06f, 220f);
+            onBeatClip = data.onBeat.sfx ? data.onBeat.sfx : PlaceholderSfx.Create("Riff", 0.07f, 330f, 440f, 660f);
         }
 
         void Update()
@@ -31,18 +52,32 @@ namespace GrooveCrusaders.Combat
             transform.rotation = owner.rotation * Quaternion.Euler(0f, 0f, angle); // tilt comes from the billboarded holder
         }
 
-        public void Attack()
+        public void Attack(HitTiming timing)
         {
             Targetable target = aim ? aim.CurrentTarget : null;
             if (!target || !InRange(target)) return;
 
-            if (target.TryGetComponent(out Health health)) health.TakeDamage(attackDamage);
+            bool onBeat = timing == HitTiming.OnBeat;
+            AttackProfile profile = onBeat ? data.onBeat : data.offBeat;
+
+            // Read positions before damage, which may destroy the target.
+            var body = target.GetComponentInChildren<SpriteRenderer>();
+            Vector3 hitPoint = body ? body.bounds.center : target.transform.position;
+            LightningEffect.Spawn(transform.position, hitPoint, profile, effectMaterial);
+
+            audioSource.PlayOneShot(onBeat ? onBeatClip : offBeatClip);
+            if (profile.slowSeconds > 0f && SlowMotion.Instance) SlowMotion.Instance.Play(profile.slowSeconds, profile.slowScale);
+            if (profile.shake > 0f && CameraShake.Instance) CameraShake.Instance.Shake(profile.shake);
+
+            target.Flash();
+            OnHit?.Invoke(target, timing);
+            if (target.TryGetComponent(out Health health)) health.TakeDamage(profile.damage);
         }
 
         bool InRange(Targetable target)
         {
             float sqrDist = ((Vector2)target.transform.position - (Vector2)owner.position).sqrMagnitude;
-            return sqrDist <= attackRange * attackRange;
+            return sqrDist <= data.range * data.range;
         }
     }
 }

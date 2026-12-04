@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbbff4d400a49fa42a34ad76e84f4d28, type: 3}
+  m_Name: ElectricGuitar
+  m_EditorClassIdentifier: Assembly-CSharp::GrooveCrusaders.Combat.WeaponData
+  range: 6
+  offBeat:
+    damage: 1
+    color: {r: 0.5, g: 0.85, b: 1, a: 1}
+    width: 0.02
+    jitter: 0.08
+    lifetime: 0.08
+    beam: 0
+    slowSeconds: 0
+    slowScale: 0.2
+    shake: 0
+    sfx: {fileID: 0}
+  onBeat:
+    damage: 3
+    color: {r: 0.75, g: 0.95, b: 1, a: 1}
+    width: 0.09
+    jitter: 0.15
+    lifetime: 0.15
+    beam: 1
+    slowSeconds: 0.15
+    slowScale: 0.2
+    shake: 0.08
+    sfx: {fileID: 0}

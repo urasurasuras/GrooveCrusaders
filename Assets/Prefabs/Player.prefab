@@ -601,5 +601,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rotationDZ: 0.2
-  attackDamage: 1
-  attackRange: 6
+  data: {fileID: 11400000, guid: 3600dd25d8cd8c4498d659a245caa43c, type: 2}

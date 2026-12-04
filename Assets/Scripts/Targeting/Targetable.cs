@@ -6,9 +6,13 @@ namespace GrooveCrusaders.Targeting
     public class Targetable : MonoBehaviour
     {
         [SerializeField] Color highlightColor = new Color(1f, 0.9f, 0.4f);
+        [SerializeField] Color flashColor = new Color(0.3f, 1f, 1f);
+        [SerializeField] float flashSeconds = 0.08f; // game time
 
         SpriteRenderer sr;
         Color baseColor;
+        bool highlighted;
+        float flashUntil;
 
         void Awake()
         {
@@ -28,7 +32,28 @@ namespace GrooveCrusaders.Targeting
 
         public void SetHighlighted(bool on)
         {
-            if (sr) sr.color = on ? highlightColor : baseColor;
+            highlighted = on;
+            Refresh();
+        }
+
+        // Brief colour swap when hit.
+        public void Flash()
+        {
+            flashUntil = Time.time + flashSeconds;
+            Refresh();
+        }
+
+        void Update()
+        {
+            if (flashUntil <= 0f || Time.time < flashUntil) return;
+
+            flashUntil = 0f;
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            if (sr) sr.color = flashUntil > 0f ? flashColor : highlighted ? highlightColor : baseColor;
         }
     }
 }
