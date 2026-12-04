@@ -21,6 +21,7 @@ namespace GrooveCrusaders.Characters
         [SerializeField] bool gamepadAim;
 
         [SerializeField] GameObject crosshair, weapon, self;
+        [SerializeField] Ability movementAbility; // swappable slot; the guitarist uses Dash
 
         Rigidbody2D rb;
         bool facing = false; // false = right, true = left
@@ -40,6 +41,8 @@ namespace GrooveCrusaders.Characters
             inputActions.Player.Aim.canceled += OnAim;
 
             inputActions.Player.Attack.performed += OnAttack;
+
+            inputActions.Player.MovementAbility.performed += OnMovementAbility;
         }
 
         private void Start()
@@ -75,6 +78,7 @@ namespace GrooveCrusaders.Characters
 
         private void FixedUpdate()
         {
+            if (movementAbility && movementAbility.FixedTick(rb)) return;
             Move(move);
         }
 
@@ -117,6 +121,15 @@ namespace GrooveCrusaders.Characters
             // Timing is only logged for now; Phase 3 gives on-beat and off-beat attacks different effects.
             if (hitWindow) Debug.Log($"Attack {hitWindow.Classify()}", this);
             weaponComp.Attack();
+        }
+
+        public void OnMovementAbility(InputAction.CallbackContext context)
+        {
+            if (!context.performed || !movementAbility) return;
+
+            // Dash where the player is steering; standing still, toward the crosshair.
+            Vector2 direction = move.sqrMagnitude > 0.01f ? move : (Vector2)(crosshair.transform.position - transform.position);
+            if (direction.sqrMagnitude > 0.0001f) movementAbility.TryUse(direction);
         }
         #endregion
     }

@@ -168,6 +168,8 @@ GameObject:
   - component: {fileID: 3655531420756537715}
   - component: {fileID: 3655531420756537679}
   - component: {fileID: 3655531420756537673}
+  - component: {fileID: 3353665735354663064}
+  - component: {fileID: 5451849345698512174}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -285,6 +287,7 @@ MonoBehaviour:
   crosshair: {fileID: 3655531420848641176}
   weapon: {fileID: 6491318951396811363}
   self: {fileID: 1530169853503654625}
+  movementAbility: {fileID: 3353665735354663064}
 --- !u!114 &3655531420756537679
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -321,6 +324,35 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3353665735354663064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3655531420756537714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb7d65072b4ec454d85ddb1e258ce3ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrooveCrusaders.Characters.Dash
+  duration: 0.15
+  cooldown: 0.8
+  invulnerableTime: 0.2
+  distance: 2
+--- !u!114 &5451849345698512174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3655531420756537714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42ebcdd3f4ddaa4df92df305fb5988db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrooveCrusaders.Combat.Health
+  maxHp: 10
 --- !u!1 &3655531420848641176
 GameObject:
   m_ObjectHideFlags: 0

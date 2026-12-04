@@ -7,16 +7,24 @@ namespace GrooveCrusaders.Combat
     {
         [SerializeField] float maxHp = 10f;
 
+        float invulnerableUntil;
+
         public float Current { get; private set; }
+        public bool IsInvulnerable => Time.time < invulnerableUntil;
 
         void Awake()
         {
             Current = maxHp;
         }
 
+        public void GrantInvulnerability(float seconds)
+        {
+            invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
+        }
+
         public void TakeDamage(float amount)
         {
-            if (Current <= 0f) return;
+            if (Current <= 0f || IsInvulnerable) return;
 
             Current -= amount;
             Debug.Log($"{name} took {amount}, HP {Current}/{maxHp}", this);

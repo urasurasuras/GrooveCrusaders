@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Verification of Phase 2 and step 1.3** — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1–2.3 and 2.5 are still `[~]`: user checks soft-lock/attack/movement with a test enemy (`Targetable` + `Health`). Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is `[~]`: user checks the `Attack OnBeat`/`OffBeat` log with real clicks. Open: 1.1 (user picks the track and BPM). Next to build: 2.4 (dash), 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Verification of steps 1.3 and 2.2** — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is `[~]`: user checks the `Attack OnBeat`/`OffBeat` log with real clicks. Open: 1.1 (user picks the track and BPM). Next to build: 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -62,22 +62,24 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Phase 2: Aiming and movement (2.5D)
 
-- [~] **2.1 Soft-lock targeting.** Code exists: `Targeting/SoftLockSelector`, `TargetRegistry`, `Targetable`, `Crosshair`. Not verified.
+- [x] **2.1 Soft-lock targeting.** `Targeting/SoftLockSelector`, `TargetRegistry`, `Targetable`, `Crosshair`. Radius is the `softLockRadius` slider on the Player prefab's `Crosshair` (0.75 for now; may be too big).
   - Done when: hovering an enemy within 0.75 units highlights it; leaving clears it.
 - [~] **2.2 Depth consistency.** Gamepad crosshair now placed in world XY at `mouseDepth` (code done). Fix mouse `mouseDepth = -0.1` vs gamepad z = 0 (see notes in chat).
   - Done when: soft-lock picks the same target with mouse and gamepad at the same spot.
-- [~] **2.3 8-direction movement.** `Player.Move` now clamps input to magnitude 1 and uses a `moveSpeed` Inspector field (default 1, same as before).
+- [x] **2.3 8-direction movement.** `Player.Move` now clamps input to magnitude 1 and uses a `moveSpeed` Inspector field (default 1, same as before).
   - Done when: diagonal speed equals straight speed.
-- [ ] **2.4 Generic movement ability, Spacebar.** Build a reusable movement-ability slot, bound to Space. The Lead Guitarist's dash is the first ability in it.
+- [x] **2.4 Generic movement ability, Spacebar.** Build a reusable movement-ability slot, bound to Space. The Lead Guitarist's dash is the first ability in it.
   - Design: an `Ability` base (cooldown, duration, i-frames) with a `Dash` subclass. `Player` holds one movement-ability slot, so other classes can swap in their own later.
   - Input: add a `Movement Ability` action bound to Space in `Master Input.inputactions`, then regenerate `Master Input.cs` in the editor (do not hand-edit).
   - Done when: Space dashes a fixed distance, damage is ignored during i-frames, and cooldown blocks a second dash.
-- [~] **2.5 Instant lock-on attack (replaces projectiles).** No travel time. The soft-lock target (within range) is highlighted. Clicking attacks that target directly.
+  - Code: `Characters/Ability` and `Dash` (2 units in 0.15 s, 0.8 s cooldown, 0.2 s i-frames), on the Player prefab with `Health`. Dashes along movement input, or toward the crosshair when standing. Stops at the stage edge. No gamepad binding yet. Dev-build test with simulated input passed.
+- [x] **2.5 Instant lock-on attack (replaces projectiles).** No travel time. The soft-lock target (within range) is highlighted. Clicking attacks that target directly.
   - Attack resolves the same frame as the click, against `CurrentTarget`. No projectile is spawned.
   - `Projectile.cs`, its prefab and `lite.png` are deleted.
   - Code written: `Health.cs` (new), `Weapon.Attack` damages `Crosshair.CurrentTarget` within `attackRange`. `projectilePrefab` field removed.
   - Done when: hovering an enemy in range highlights it, clicking damages it on the same frame, and a test enemy loses HP.
-  - Test setup: add a sprite object with `Targetable` and `Health` to the scene.
+  - Test setup: `TestEnemy` in `SampleScene` (10 HP; destroyed at 0).
+  - Dev-build test with simulated input (2026-12-03) passed 2.1, 2.2, 2.3 and 2.5.
 
 - [ ] **2.6 Camera follow (option).** `CameraRig` gets a follow mode (toggle): off = fixed stage camera (current), on = follows the player with smoothing and optional stage-bounds clamp. Offset and pitch stay editable fields; billboards keep reading `CameraRig.Pitch`.
   - Done when: toggling follow in the Inspector makes the camera track the player without affecting depth sorting or mouse aiming.
