@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Verification of steps 1.3 and 2.2** — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is `[~]`: user checks the `Attack OnBeat`/`OffBeat` log with real clicks. Open: 1.1 (user picks the track and BPM). Next to build: 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Phase 3: combat feel** (step 2.2 still open) — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is done (editor log shows `OnBeat` and `OffBeat` from real clicks). Open: 1.1 (user picks the track and BPM). 2.6 (camera follow) is done. Next to build: Phase 3. The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -45,7 +45,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
   - Exposes: `BeatIndex`, `BeatProgress` (0 to 1), `OnBeat` event.
   - Done when: beat events fire at 120 BPM over a 60 s run with no drift.
   - With no clip on the `AudioSource`, a `PLACEHOLDER_ClickTrack` is generated. Test run: 122 beats in 61 s, none skipped or out of order, 0.0 ms offset between audio position and beat clock.
-- [~] **1.3 Hit window.** New `HitWindow` script. Classifies player input as `OnBeat` or `OffBeat` against `BeatTracker`.
+- [x] **1.3 Hit window.** New `HitWindow` script. Classifies player input as `OnBeat` or `OffBeat` against `BeatTracker`.
   - Done when: a logged input near a beat is `OnBeat`, one far from a beat is `OffBeat`.
   - On the `Rhythm` scene object. `window` (±0.1 s) and `latencyOffset` are Inspector fields. Attacks only log the result until Phase 3.
 - [x] **1.4 Beat ring.** Diegetic pulse ring around the `Crosshair`, driven by `BeatProgress`.
@@ -81,8 +81,9 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
   - Test setup: `TestEnemy` in `SampleScene` (10 HP; destroyed at 0).
   - Dev-build test with simulated input (2026-12-03) passed 2.1, 2.2, 2.3 and 2.5.
 
-- [ ] **2.6 Camera follow (option).** `CameraRig` gets a follow mode (toggle): off = fixed stage camera (current), on = follows the player with smoothing and optional stage-bounds clamp. Offset and pitch stay editable fields; billboards keep reading `CameraRig.Pitch`.
+- [x] **2.6 Camera follow (option).** `CameraRig` gets a follow mode (toggle): off = fixed stage camera (current), on = follows the player with smoothing and optional stage-bounds clamp. Offset and pitch stay editable fields; billboards keep reading `CameraRig.Pitch`.
   - Done when: toggling follow in the Inspector makes the camera track the player without affecting depth sorting or mouse aiming.
+  - On `CameraRig`: `follow` (off by default), `followTargets` list (empty = all registered players), `targetOffset` (camera-relative, so Z is the distance to the target), `smoothTime`, `clampToBounds`, `focusBounds`. With `follow` ticked it also previews in edit mode; unticking restores the stage view. Dev-build and editor tests passed.
   - Long-term (not MVP): multi-player. Follow target becomes a list; camera centres on the group's bounds and zooms/dollies to keep all players in frame. Build the follow target as a list from the start so this is an extension, not a rewrite.
 
 ## Phase 3: Combat feel
@@ -114,6 +115,21 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 - [ ] **6.1 Greybox arena.** Angled camera, beat-pulsing stage lights (URP 2D Lights), 2–3 prop covers.
 - [ ] **6.2 HUD.** HP, combo, mission progress.
 - [ ] **6.3 Hub UI and save.** Backstage hub screen, JSON save and load.
+
+---
+
+## Known bugs: draw order and floor clipping
+
+Note them here; fix when asked.
+
+- [ ] **More bugs like the beat ring one** (reported by the user, 2026-12-03). Details still needed: what disappears or clips, and where on the stage.
+- Fixed: the beat ring vanished when the crosshair was above the stage midline (`y > 0`). Its `LineRenderer` was on the `Default` sorting layer, so the floor painted over it.
+
+Suspects from reading the setup (not seen as visible bugs in test renders):
+
+- Sorting layers are mixed: `Weapon` is on `Player`, `Char`, `TestEnemy` and the tilemaps are on `Default`, the crosshair is on `UI`.
+- A renderer created in code starts on `Default` order 0, like the floor. Phase 3 effects (spark, lightning beam) could vanish the same way.
+- Billboards are tilted, so anything reaching below its pivot height can dip under the floor (`z > 0`).
 
 ---
 

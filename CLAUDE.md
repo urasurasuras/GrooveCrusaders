@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 * **Long-Term Concept:** A band performs on stage against monsters. Each band member represents an RPG class based on their instrument (Lead Guitarist = Electric DPS, Bassist = Tank/CC, Drummer = Support/Buffer, Synth = Healer/Debuffer).
 * **Long-Term Audio Vision:** Players will eventually import custom MP3/WAV tracks using real-time FFT/frequency analysis to dynamically spawn enemy waves and shift elemental affinities.
-* **Long-Term Camera:** with multiple players the camera follows the group (centre on combined bounds, zoom to fit). Single-player follow is roadmap step 2.6; keep the follow target a list.
+* **Long-Term Camera:** with multiple players the camera follows the group (centre on combined bounds, zoom to fit). Single-player follow is the `follow` toggle on `CameraRig` (off = fixed stage camera); keep the follow target a list.
 * **Long-Term Progression:** *Warframe*-style mission-based loop (`Backstage Hub -> Select Concert/Mission Node -> Loot Pedals/Mods & Resources -> Upgrade Gear -> Repeat`).
 
 ---

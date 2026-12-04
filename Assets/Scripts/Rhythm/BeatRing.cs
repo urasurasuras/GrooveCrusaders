@@ -29,13 +29,22 @@ namespace GrooveCrusaders.Rhythm
             line.loop = true;
             line.positionCount = Segments;
             line.widthMultiplier = width;
-            if (TryGetComponent(out SpriteRenderer sprite)) line.sharedMaterial = sprite.sharedMaterial;
+            if (TryGetComponent(out SpriteRenderer sprite))
+            {
+                line.sharedMaterial = sprite.sharedMaterial;
+                // Same layer as the crosshair. On the default layer the floor paints over the ring in the stage's back half.
+                line.sortingLayerID = sprite.sortingLayerID;
+                line.sortingOrder = sprite.sortingOrder;
+            }
         }
 
         void LateUpdate()
         {
             line.enabled = tracker && tracker.BeatIndex >= 0;
             if (!line.enabled) return;
+
+            // Parallel to the floor. Following the billboard tilt would dip a wide ring's lower edge below it.
+            line.transform.rotation = Quaternion.identity;
 
             float progress = tracker.BeatProgress;
             float radius = Mathf.Lerp(outerRadius, innerRadius, progress);
