@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Editor verification of Phase 2** — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1–2.3 and 2.5 are still `[~]`: user checks soft-lock/attack/movement with a test enemy (`Targetable` + `Health`). Next to build: Phase 1 (BeatTracker; needs the user's placeholder track), 2.4 (dash), 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Verification of Phase 2 and step 1.3** — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1–2.3 and 2.5 are still `[~]`: user checks soft-lock/attack/movement with a test enemy (`Targetable` + `Health`). Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is `[~]`: user checks the `Attack OnBeat`/`OffBeat` log with real clicks. Open: 1.1 (user picks the track and BPM). Next to build: 2.4 (dash), 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -39,15 +39,18 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 - [ ] **1.1 Prototype track.** Placeholder. The licensed "No Pants Dance" file is not in the container, so the user will pick another placeholder track. BPM is unknown and will be set by the user.
   - BPM is an editable Inspector field on `BeatTracker` (see 1.2), not hard-coded.
   - Never commit a licensed audio file to the repo. Replace with a release-licensed track before the final product.
-- [ ] **1.2 Beat tracker.** New `BeatTracker` script. Use `AudioSettings.dspTime` only, never `Time.deltaTime`.
+- [x] **1.2 Beat tracker.** New `BeatTracker` script. Use `AudioSettings.dspTime` only, never `Time.deltaTime`.
   - `[SerializeField] float bpm` is editable in the Inspector. Default 120 until the user sets the real value.
   - Also a serialized field for the track's start offset, so beat 1 can be aligned to the audio.
   - Exposes: `BeatIndex`, `BeatProgress` (0 to 1), `OnBeat` event.
   - Done when: beat events fire at 120 BPM over a 60 s run with no drift.
-- [ ] **1.3 Hit window.** New `HitWindow` script. Classifies player input as `OnBeat` or `OffBeat` against `BeatTracker`.
+  - With no clip on the `AudioSource`, a `PLACEHOLDER_ClickTrack` is generated. Test run: 122 beats in 61 s, none skipped or out of order, 0.0 ms offset between audio position and beat clock.
+- [~] **1.3 Hit window.** New `HitWindow` script. Classifies player input as `OnBeat` or `OffBeat` against `BeatTracker`.
   - Done when: a logged input near a beat is `OnBeat`, one far from a beat is `OffBeat`.
-- [ ] **1.4 Beat ring.** Diegetic pulse ring around the `Crosshair`, driven by `BeatProgress`.
+  - On the `Rhythm` scene object. `window` (±0.1 s) and `latencyOffset` are Inspector fields. Attacks only log the result until Phase 3.
+- [x] **1.4 Beat ring.** Diegetic pulse ring around the `Crosshair`, driven by `BeatProgress`.
   - Done when: ring visibly pulses in sync with the audio.
+  - `Rhythm/BeatRing` on the `Crosshair`; the ring closes in on each beat.
 
 ### Design: BeatTracker (step 1.2, planning only)
 

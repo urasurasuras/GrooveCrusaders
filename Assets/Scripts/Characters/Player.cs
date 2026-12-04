@@ -1,5 +1,6 @@
 using GrooveCrusaders.Architecture;
 using GrooveCrusaders.Combat;
+using GrooveCrusaders.Rhythm;
 using GrooveCrusaders.Targeting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,6 +27,7 @@ namespace GrooveCrusaders.Characters
         Crosshair crosshairAim;
         Actor selfActor, weaponActor;
         Weapon weaponComp;
+        HitWindow hitWindow;
 
         private void Awake()
         {
@@ -49,6 +51,7 @@ namespace GrooveCrusaders.Characters
             weaponActor = weapon.GetComponent<Actor>();
             weaponComp = weapon.GetComponent<Weapon>();
             if (weaponActor) weaponActor.SetBehind(facing);
+            hitWindow = FindFirstObjectByType<HitWindow>();
 
             if (GameManager.Instance) GameManager.Instance.RegisterPlayerControl(this);
         }
@@ -111,6 +114,8 @@ namespace GrooveCrusaders.Characters
 
         public void OnAttack(InputAction.CallbackContext context)
         {
+            // Timing is only logged for now; Phase 3 gives on-beat and off-beat attacks different effects.
+            if (hitWindow) Debug.Log($"Attack {hitWindow.Classify()}", this);
             weaponComp.Attack();
         }
         #endregion
