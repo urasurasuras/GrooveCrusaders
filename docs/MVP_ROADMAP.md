@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Editor verification pass** — Phase 0 and steps 2.1–2.3, 2.5 are code-complete (`[~]`). User checks the console, the 2.5D scene (0.6), a Development Build, and soft-lock/attack/movement with a test enemy (`Targetable` + `Health`). Next to build: Phase 1 (BeatTracker; needs the user's placeholder track), 2.4 (dash), 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Editor verification of Phase 2** — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1–2.3 and 2.5 are still `[~]`: user checks soft-lock/attack/movement with a test enemy (`Targetable` + `Health`). Next to build: Phase 1 (BeatTracker; needs the user's placeholder track), 2.4 (dash), 2.6 (camera follow). The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -19,18 +19,19 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 - [x] **0.1 Unity 6 opens clean.** Pinned to Unity 6000.3.15f1 (confirmed in `ProjectSettings/ProjectVersion.txt` on branch `unity6-upgrade-desktop`, from commit `79b95ee`).
   - Done when: project opens with zero compile errors and zero console errors on the host editor.
   - Files: `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`.
-- [~] **0.2 Package check and URP 2D.** Input System 1.19.0 and the 2D packages are fine. URP 17.3.0 added to the manifest; URP Asset, 2D Renderer and global settings created and assigned; The old Plane/Cube and `Stage2DMaterial` are gone (scene rebuilt in 0.6).
+- [x] **0.2 Package check and URP 2D.** Input System 1.19.0 and the 2D packages are fine. URP 17.3.0 added to the manifest; URP Asset, 2D Renderer and global settings created and assigned; The old Plane/Cube and `Stage2DMaterial` are gone (scene rebuilt in 0.6).
   - Done when: Package Manager lists them with no errors and `SampleScene` renders correctly (no pink) in the editor.
-- [~] **0.3 Legacy warnings.** Replace `FindObjectOfType` with `FindFirstObjectByType` and `velocity` with `linearVelocity`.
-  - Grep of `Assets/` finds no `FindObjectOfType` or `.velocity` left; only the console check remains.
+- [x] **0.3 Legacy warnings.** Replace `FindObjectOfType` with `FindFirstObjectByType` and `velocity` with `linearVelocity`.
+  - No `FindObjectOfType` or `.velocity` left. Removed the deprecated `com.unity.ide.vscode` package, and regenerated `Master Input.cs` with Input System 1.19 (the old header caused a console exception on a fresh import).
   - Done when: zero deprecation warnings in the console.
-- [~] **0.4 Build guard.** Removed the legacy `DebugManager`, `Debooger` and `ExampleEditorWindow` (and the scene component), which were the only build blockers.
+- [x] **0.4 Build guard.** Removed the legacy `DebugManager`, `Debooger` and `ExampleEditorWindow` (and the scene component), which were the only build blockers.
+  - `SampleScene` is now listed in Build Settings (the list was empty).
   - Done when: a Development Build compiles on the host.
 
-- [~] **0.5 Cleanup.** Scripts moved into `Scripts/<Folder>` with `GrooveCrusaders.<Folder>` namespaces; dead code, BOMs, `SpriteController`, `New Material.mat`, `Projectile` removed; `deRegisterPlayerControl` renamed `DeregisterPlayerControl`.
+- [x] **0.5 Cleanup.** Scripts moved into `Scripts/<Folder>` with `GrooveCrusaders.<Folder>` namespaces; dead code, BOMs, `SpriteController`, `New Material.mat`, `Projectile` removed; `deRegisterPlayerControl` renamed `DeregisterPlayerControl`.
   - Done when: project compiles in the editor and the scene/prefab references (Player, Weapon, Actor, GameManager, Config) are intact.
 
-- [~] **0.6 2.5D scene setup.** Flat floor, camera-matched billboards, depth-based ordering (`SpriteLitDepth`, `CameraRig`, `Billboard`), Ground collider/layer, player prefab child order fixed. Floor is a 16x8 tilemap, wall 16x2 on the floor's back edge, camera at (0,-3.5,-9) pitch 20 (edit `CameraRig.pitch`). All transforms are scale 1 (size via sprite PPU and collider sizes; see CLAUDE.md). The guitar layers behind the body when the player faces left via `Actor.SetBehind` (local Z), not sorting order. Needs editor check.
+- [x] **0.6 2.5D scene setup.** Flat floor, camera-matched billboards, depth-based ordering (`SpriteLitDepth`, `CameraRig`, `Billboard`), Ground collider/layer, player prefab child order fixed. Floor is a 16x8 tilemap, wall 16x2 on the floor's back edge, camera at (0,-3.5,-9) pitch 20 (edit `CameraRig.pitch`). All transforms are scale 1 (size via sprite PPU and collider sizes; see CLAUDE.md). The guitar layers behind the body when the player faces left via `Actor.SetBehind` (local Z), not sorting order.
   - Done when: player always draws in front of floor and wall, walking behind a test enemy flips overlap by Y with no sorting orders, and changing `CameraRig.pitch` re-aims everything.
 
 ## Phase 1: Rhythm core (beat tracker)
