@@ -34,13 +34,17 @@ namespace GrooveCrusaders.Rhythm
 
         double BeatPosition => SongTime / SecondsPerBeat;
 
+        // AudioSettings.dspTime of the beat closest to the given SongTime, for scheduling sounds onto it.
+        public double NearestBeatDspTime(double songTime) => dspStart + startOffset + NearestBeat(songTime);
+
+        double NearestBeat(double songTime) => Math.Round(songTime / SecondsPerBeat) * SecondsPerBeat;
+
         // True if the given SongTime is within `window` seconds of a beat, early or late.
         public bool IsOnBeat(double songTime, double window)
         {
             if (!running || songTime < -window) return false;
 
-            double nearestBeat = Math.Round(songTime / SecondsPerBeat) * SecondsPerBeat;
-            return Math.Abs(songTime - nearestBeat) <= window;
+            return Math.Abs(songTime - NearestBeat(songTime)) <= window;
         }
 
         void Start()

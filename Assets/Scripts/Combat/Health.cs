@@ -6,6 +6,8 @@ namespace GrooveCrusaders.Combat
     public class Health : MonoBehaviour
     {
         [SerializeField] float maxHp = 10f;
+        [Tooltip("Off: refills instead of being destroyed at 0 HP.")]
+        [SerializeField] bool destroyOnDeath = true;
 
         float invulnerableUntil;
 
@@ -15,6 +17,11 @@ namespace GrooveCrusaders.Combat
         void Awake()
         {
             Current = maxHp;
+        }
+
+        public void SetMax(float value)
+        {
+            maxHp = Current = value;
         }
 
         public void GrantInvulnerability(float seconds)
@@ -28,7 +35,19 @@ namespace GrooveCrusaders.Combat
 
             Current -= amount;
             Debug.Log($"{name} took {amount}, HP {Current}/{maxHp}", this);
-            if (Current <= 0f) Destroy(gameObject);
+            if (Current <= 0f) Die();
+        }
+
+        void Die()
+        {
+            if (destroyOnDeath)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Debug.Log($"{name} was downed; HP refilled", this);
+            Current = maxHp;
         }
     }
 }

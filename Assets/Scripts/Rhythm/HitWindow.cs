@@ -13,11 +13,15 @@ namespace GrooveCrusaders.Rhythm
         [Tooltip("Seconds subtracted from input time to compensate for audio and input latency.")]
         [SerializeField] float latencyOffset;
 
-        public HitTiming Classify()
+        // `beatDspTime` is when the beat being aimed at plays; it may be slightly before or after now.
+        public HitTiming Classify(out double beatDspTime)
         {
+            beatDspTime = 0;
             if (!tracker) return HitTiming.OffBeat;
 
-            return tracker.IsOnBeat(tracker.SongTime - latencyOffset, window) ? HitTiming.OnBeat : HitTiming.OffBeat;
+            double inputTime = tracker.SongTime - latencyOffset;
+            beatDspTime = tracker.NearestBeatDspTime(inputTime);
+            return tracker.IsOnBeat(inputTime, window) ? HitTiming.OnBeat : HitTiming.OffBeat;
         }
     }
 }

@@ -10,7 +10,7 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Current step
 
-**Phase 3: combat feel** — 3.1–3.4 are `[~]`, waiting for the user to try them (step 2.2 still open) — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is done (editor log shows `OnBeat` and `OffBeat` from real clicks). Open: 1.1 (user picks the track and BPM). 2.6 (camera follow) is done. Next to build: Phase 4. The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Phase 4: enemies** — 4.1 and 4.2 are done (user killed all enemies in a playtest); next to build is 4.3 (user chose to continue before verifying Phase 3). Phase 3: 3.1–3.4 are `[~]`, waiting for the user to try them (step 2.2 still open) — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is done (editor log shows `OnBeat` and `OffBeat` from real clicks). Open: 1.1 (user picks the track and BPM). 2.6 (camera follow) is done. The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
 
 ---
 
@@ -102,10 +102,20 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 ## Phase 4: Enemies and missions
 
-- [ ] **4.1 Rusher.** Melee, hops toward player on the beat.
-- [ ] **4.2 Hazard.** Ranged. Telegraph circle fills with the beat, then detonates.
+- [x] **4.1 Rusher.** Melee, hops toward player on the beat.
+  - `Enemies/Rusher`, data in `Assets/Data/Enemies/Rusher.asset`. Placeholder look: tinted guitarist sprite.
+- [x] **4.2 Hazard.** Ranged. Telegraph circle fills with the beat, then detonates.
+  - The audio mixer: `Enemies/Hazard` + `TelegraphCircle`, data in `Assets/Data/Enemies/Mixer.asset`, sprite `Sprites/Enemies/EQ.png` (restored from the old `dev` branch, resized to 192 px wide).
+  - `Enemy Spawner` scene object places one Mixer and two Rushers until 4.3. The player refills HP at 0 until 4.3 adds a loss state. No player HP display yet (6.2); watch the Console.
+  - 4.1 and 4.2 passed a headless Play mode test (2026-12-04); user playtest passed.
 - [ ] **4.3 Mission manager.** Exterminate-X waves, Tier 1–3 difficulty, Win/Loss states.
   - Data: ScriptableObjects per enemy and per tier (CLAUDE.md guardrail).
+
+### Design: enemy health (decided 2026-12-04)
+
+- Regular enemies (adds) get no health bars. Give them memorable HP totals; a diegetic health indication is to be designed later.
+- Reasons: see `DESIGN_PHILOSOPHY.md`.
+- Bosses may get a large health bar later.
 
 ## Phase 5: Progression
 
@@ -118,6 +128,32 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 - [ ] **6.1 Greybox arena.** Angled camera, beat-pulsing stage lights (URP 2D Lights), 2–3 prop covers.
 - [ ] **6.2 HUD.** HP, combo, mission progress.
 - [ ] **6.3 Hub UI and save.** Backstage hub screen, JSON save and load.
+
+---
+
+## Later ideas (do not build yet)
+
+### Audio middleware: FMOD (requested 2026-12-04)
+
+- We will be using FMOD for the game's audio: beat sync, on-beat hit sounds, health muffling and boss EQ.
+- Not essential for the MVP. But if it makes work easier, even in the foreseeable future, prefer implementing it then.
+- Before building a new audio feature, check whether it is the point to switch.
+- What a switch touches: `BeatTracker`, `HitWindow` and `Weapon` rely on Unity audio and `AudioSettings.dspTime`; `PlaceholderSfx` and the click track are generated in code.
+- Existing code to start from:
+  - `origin/fmod`: `Assets/Scripts/MusicManager.cs` (beat, bar and marker callbacks; plugin 2.02.11) and the FMOD project `GrooveCrusaders2`.
+  - `GrooveCrusaders_old`: `Assets/Beat Canvas/noteShooter.cs` (drives `Player Health`, `Boss Health`, `CEQ_*` parameters) and the FMOD project `healthscale` with the matching automation.
+
+### Boss: The Equalizer (requested 2026-12-04)
+
+- May have a huge health bar.
+- A boss that EQs parts of the soundtrack as a debuff. Players work out which knob to shoot to remove it.
+- Prior version: the old repo drove `CEQ_Low`, `CEQ_Mid` and `CEQ_High` music parameters from its second boss (`Assets/Beat Canvas/noteShooter.cs`).
+- Uses `EQ.png`. The full-size original (3378x1369) is in git history: `d87d1d9:Assets/Sprites/EQ.png`.
+- Notes for design time:
+  - EQ can be done with audio filters on the music source; it needs no FFT analysis. The beat clock stays on `dspTime`.
+  - Needs a real music track (1.1); the effect will be hard to hear on the placeholder click.
+  - Each knob or slider needs to be its own target, so the art has to be split into parts. The image has one dial, one round button and six sliders.
+  - The `Mixer` hazard (4.2) currently uses the same image; decide whether it gets different art.
 
 ---
 

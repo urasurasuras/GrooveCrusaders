@@ -17,9 +17,9 @@ namespace GrooveCrusaders.Combat
         Transform owner;
         Transform crosshair;
         Crosshair aim;
-        AudioSource audioSource;
+        AudioSource offBeatSource, onBeatSource;
         Material effectMaterial;
-        AudioClip offBeatClip, onBeatClip;
+        AudioClip offBeatClip;
 
         // Raised after each hit, before damage is applied. Hook for pedal mods such as chain bounces.
         public event Action<Targetable, HitTiming> OnHit;
@@ -37,10 +37,17 @@ namespace GrooveCrusaders.Combat
                 data = ScriptableObject.CreateInstance<WeaponData>();
             }
 
-            audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
+            offBeatSource = CreateSource();
+            onBeatSource = CreateSource(); // separate, so it can be scheduled onto the beat
             offBeatClip = data.offBeat.sfx ? data.offBeat.sfx : PlaceholderSfx.Create("Zap", 0.06f, 220f);
-            onBeatClip = data.onBeat.sfx ? data.onBeat.sfx : PlaceholderSfx.Create("Riff", 0.07f, 330f, 440f, 660f);
+            onBeatSource.clip = data.onBeat.sfx ? data.onBeat.sfx : PlaceholderSfx.Create("Riff", 0.07f, 330f, 440f, 660f);
+        }
+
+        AudioSource CreateSource()
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            return source;
         }
 
         void Update()
@@ -52,7 +59,7 @@ namespace GrooveCrusaders.Combat
             transform.rotation = owner.rotation * Quaternion.Euler(0f, 0f, angle); // tilt comes from the billboarded holder
         }
 
-        public void Attack(HitTiming timing)
+        public void Attack(HitTiming timing, double beatDspTime)
         {
             Targetable target = aim ? aim.CurrentTarget : null;
             if (!target || !InRange(target)) return;
@@ -65,13 +72,20 @@ namespace GrooveCrusaders.Combat
             Vector3 hitPoint = body ? body.bounds.center : target.transform.position;
             LightningEffect.Spawn(transform.position, hitPoint, profile, effectMaterial);
 
-            audioSource.PlayOneShot(onBeat ? onBeatClip : offBeatClip);
+            PlaySfx(onBeat, beatDspTime);
             if (profile.slowSeconds > 0f && SlowMotion.Instance) SlowMotion.Instance.Play(profile.slowSeconds, profile.slowScale);
             if (profile.shake > 0f && CameraShake.Instance) CameraShake.Instance.Shake(profile.shake);
 
             target.Flash();
             OnHit?.Invoke(target, timing);
             if (target.TryGetComponent(out Health health)) health.TakeDamage(profile.damage);
+        }
+
+        // On-beat hits sound on the beat itself: an early press waits for it, a late one plays at once.
+        void PlaySfx(bool onBeat, double beatDspTime)
+        {
+            if (onBeat) onBeatSource.PlayScheduled(beatDspTime);
+            else offBeatSource.PlayOneShot(offBeatClip);
         }
 
         bool InRange(Targetable target)

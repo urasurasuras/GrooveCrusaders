@@ -118,9 +118,10 @@ namespace GrooveCrusaders.Characters
 
         public void OnAttack(InputAction.CallbackContext context)
         {
-            HitTiming timing = hitWindow ? hitWindow.Classify() : HitTiming.OffBeat;
+            double beatDspTime = 0;
+            HitTiming timing = hitWindow ? hitWindow.Classify(out beatDspTime) : HitTiming.OffBeat;
             Debug.Log($"Attack {timing}", this);
-            weaponComp.Attack(timing);
+            weaponComp.Attack(timing, beatDspTime);
         }
 
         public void OnMovementAbility(InputAction.CallbackContext context)

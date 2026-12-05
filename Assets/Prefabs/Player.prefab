@@ -353,6 +353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrooveCrusaders.Combat.Health
   maxHp: 10
+  destroyOnDeath: 0
 --- !u!1 &3655531420848641176
 GameObject:
   m_ObjectHideFlags: 0
