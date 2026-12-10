@@ -15,13 +15,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## 2. Current Phase: Milestone 1 (MVP), STRICT SCOPE
+## 2. Current Phase: Milestone 2 (Overall game), STRICT SCOPE
 
 **CRITICAL RULE FOR AI ASSISTANT:** Keep the long-term architecture modular and data-driven (ScriptableObjects / JSON configs) so systems can scale later, **but strictly refuse or defer any feature outside the two milestones below.** Do NOT implement FFT audio analysis, multi-character AI/swapping, or mid-run roguelike card drafting.
 
 ### Milestones
-1. **MVP (current focus):** setup and core gameplay: beat tracking, 2.5D movement and soft-lock, attack feel.
-2. **Overall game:** enemies, missions, progression, arena, hub, launch/menu, settings, saving.
+1. **MVP (complete):** setup and core gameplay: beat tracking, 2.5D movement and soft-lock, attack feel.
+2. **Overall game (current focus):** enemies, missions, progression, arena, hub, launch/menu, settings, saving.
 
 Anything not in a milestone is unassigned: do not build it.
 

@@ -19,12 +19,9 @@ Everything else is under [Unassigned](#unassigned-do-not-build-yet).
 
 ## Current step
 
-**Milestone 1 (MVP)** — finish what is still open:
-- 3.1–3.4 are `[~]`: the user needs to check the look, sound and feel of the attacks.
-- 2.2 is `[~]`: needs a real gamepad check.
-- 1.1: the user picks the prototype track and BPM.
+**Milestone 2 (Overall game)** — next to build is 5.1. Milestone 1 is complete (2026-12-09); gamepad support and the music track moved to Unassigned.
 
-Already done ahead of time in Milestone 2: Phase 4 (4.1–4.3; Tiers 2 and 3 not yet played).
+Already done in Milestone 2: Phase 4 (4.1–4.3; Tiers 2 and 3 not yet played).
 
 ---
 
@@ -52,9 +49,6 @@ Already done ahead of time in Milestone 2: Phase 4 (4.1–4.3; Tiers 2 and 3 not
 
 ## Phase 1: Rhythm core (beat tracker)
 
-- [ ] **1.1 Prototype track.** Placeholder. The licensed "No Pants Dance" file is not in the container, so the user will pick another placeholder track. BPM is unknown and will be set by the user.
-  - BPM is an editable Inspector field on `BeatTracker` (see 1.2), not hard-coded.
-  - Never commit a licensed audio file to the repo. Replace with a release-licensed track before the final product.
 - [x] **1.2 Beat tracker.** New `BeatTracker` script. Use `AudioSettings.dspTime` only, never `Time.deltaTime`.
   - `[SerializeField] float bpm` is editable in the Inspector. Default 120 until the user sets the real value.
   - Also a serialized field for the track's start offset, so beat 1 can be aligned to the audio.
@@ -80,8 +74,6 @@ Already done ahead of time in Milestone 2: Phase 4 (4.1–4.3; Tiers 2 and 3 not
 
 - [x] **2.1 Soft-lock targeting.** `Targeting/SoftLockSelector`, `TargetRegistry`, `Targetable`, `Crosshair`. Radius is the `softLockRadius` slider on the Player prefab's `Crosshair` (0.75 for now; may be too big).
   - Done when: hovering an enemy within 0.75 units highlights it; leaving clears it.
-- [~] **2.2 Depth consistency.** Gamepad crosshair now placed in world XY at `mouseDepth` (code done). Fix mouse `mouseDepth = -0.1` vs gamepad z = 0 (see notes in chat).
-  - Done when: soft-lock picks the same target with mouse and gamepad at the same spot.
 - [x] **2.3 8-direction movement.** `Player.Move` now clamps input to magnitude 1 and uses a `moveSpeed` Inspector field (default 1, same as before).
   - Done when: diagonal speed equals straight speed.
 - [x] **2.4 Generic movement ability, Spacebar.** Build a reusable movement-ability slot, bound to Space. The Lead Guitarist's dash is the first ability in it.
@@ -104,17 +96,17 @@ Already done ahead of time in Milestone 2: Phase 4 (4.1–4.3; Tiers 2 and 3 not
 
 ## Phase 3: Combat feel
 
-- [~] **3.1 Off-beat attack.** Instant hit on the locked target. Weak electric spark, low damage, no penalty.
-- [~] **3.2 On-beat attack.** Instant hit on the locked target. High damage as a thick lightning beam. Chain/ricochet hook for pedal mods (no chain yet).
-- [~] **3.3 On-beat slow-mo.** On an on-beat hit, a split-second global slow-motion: every entity (player, enemies, projectiles, effects) slows, then returns to normal. Inspired by the beat-em-up rhythm games.
+- [x] **3.1 Off-beat attack.** Instant hit on the locked target. Weak electric spark, low damage, no penalty.
+- [x] **3.2 On-beat attack.** Instant hit on the locked target. High damage as a thick lightning beam. Chain/ricochet hook for pedal mods (no chain yet).
+- [x] **3.3 On-beat slow-mo.** On an on-beat hit, a split-second global slow-motion: every entity (player, enemies, projectiles, effects) slows, then returns to normal. Inspired by the beat-em-up rhythm games.
   - Use a global time-scale controller, not `Time.timeScale` alone. Music and beat tracking stay on `dspTime`, so the rhythm does not slow down.
   - Duration and strength are Inspector fields (e.g., about 0.15 s at 0.2x).
   - Done when: an on-beat hit slows all entities for the set duration, the music and beat ring keep normal speed, and normal speed returns.
   - Code: `Architecture/SlowMotion` on `GameManager`; strength and length are in the weapon data, `durationMultiplier` on the component.
-- [~] **3.4 Juice.** Screen shake, enemy hit-flash (color swap via `Targetable` pattern), synced riff SFX on on-beat hits.
+- [x] **3.4 Juice.** Screen shake, enemy hit-flash (color swap via `Targetable` pattern), synced riff SFX on on-beat hits.
   - SFX: no files exist yet. Use placeholders, clearly marked. Unity ships no sound clips, so generate short tones in code with `AudioClip.Create` (sine blips). Name every one with a `PLACEHOLDER_` prefix and tag it in the Inspector so it's obvious. Replace later with real files.
   - Code: `Rendering/CameraShake` on `Main Camera`, `Targetable.Flash`, `Combat/PlaceholderSfx` (`PLACEHOLDER_Zap`, `PLACEHOLDER_Riff`).
-  - 3.1–3.4 passed a Play mode test with scripted attacks (2026-12-03); user check of look, sound and feel pending. Numbers are in `Assets/Data/ElectricGuitar.asset`. Chain hook: `Weapon.OnHit`.
+  - 3.1–3.4 passed a Play mode test with scripted attacks (2026-12-03); user confirmed the feel in the editor (2026-12-09). Numbers are in `Assets/Data/ElectricGuitar.asset`. Chain hook: `Weapon.OnHit`.
 
 ## Milestone 2: Overall game
 
@@ -164,6 +156,14 @@ Not part of either milestone. Also unassigned:
 - From `DESIGN_PHILOSOPHY.md`: music muffling at low health, timing calibration screen.
 - Always-on-top crosshair graphic.
 - The open draw-order bug below.
+
+### Moved out of Milestone 1 (2026-12-09)
+
+- [ ] **1.1 Prototype track.** Placeholder. The licensed "No Pants Dance" file is not in the container, so the user will pick another placeholder track. BPM is unknown and will be set by the user.
+  - BPM is an editable Inspector field on `BeatTracker` (see 1.2), not hard-coded.
+  - Never commit a licensed audio file to the repo. Replace with a release-licensed track before the final product.
+- [ ] **2.2 Gamepad aim check.** Gamepad crosshair now placed in world XY at `mouseDepth` (code done; mouse and stick now share `mouseDepth`). Open: the stick reaches only `Player.range` (2) + lock radius (0.75), while the weapon reaches 6.
+  - Done when: soft-lock picks the same target with mouse and gamepad at the same spot.
 
 ### Audio middleware: FMOD (requested 2026-12-04)
 
