@@ -1,18 +1,34 @@
-# GrooveCrusaders MVP Roadmap
+# GrooveCrusaders Roadmap
 
 Working plan for Claude and the user. Edit freely. Each step is one bounded task.
 Status: `[ ]` todo, `[~]` code written but not verified in the Unity editor, `[x]` verified in editor.
 Only one step is "Current" at a time.
 
-This file is the single source of truth for the MVP plan and status. `CLAUDE.md` holds only the scope rules and guardrails (section 2) and links here; if they disagree on scope rules, CLAUDE.md wins.
+This file is the single source of truth for the milestone plan and status. `CLAUDE.md` holds only the scope rules and guardrails (section 2) and links here; if they disagree on scope rules, CLAUDE.md wins.
 
 ---
+
+## Milestones
+
+| Milestone | Focus | Phases |
+|---|---|---|
+| 1. MVP | Setup and core gameplay | 0–3 |
+| 2. Overall game | Enemies, missions, progression, arena, hub, menus, settings, saving | 4–7 |
+
+Everything else is under [Unassigned](#unassigned-do-not-build-yet).
 
 ## Current step
 
-**Phase 4: enemies** — 4.1 and 4.2 are done (user killed all enemies in a playtest); next to build is 4.3 (user chose to continue before verifying Phase 3). Phase 3: 3.1–3.4 are `[~]`, waiting for the user to try them (step 2.2 still open) — Phase 0 is done: the editor runs on Bazzite and Windows 11, and a headless Windows check on 2026-12-03 passed compile, Development Build, scene references, depth overlap and camera pitch. Steps 2.1 and 2.3–2.5 are done (user confirmed the dash and `TestEnemy` work). 2.2 is `[~]`: passed with simulated stick and mouse; needs a real gamepad check. Steps 1.2 and 1.4 are done (61 s dev-build run; user confirmed the build looks and sounds right). 1.3 is done (editor log shows `OnBeat` and `OffBeat` from real clicks). Open: 1.1 (user picks the track and BPM). 2.6 (camera follow) is done. The screen-space crosshair graphic (HUD-style, always on top; aim logic stays world-space) is not built yet.
+**Milestone 1 (MVP)** — finish what is still open:
+- 3.1–3.4 are `[~]`: the user needs to check the look, sound and feel of the attacks.
+- 2.2 is `[~]`: needs a real gamepad check.
+- 1.1: the user picks the prototype track and BPM.
+
+Already done ahead of time in Milestone 2: Phase 4 (4.1–4.3; Tiers 2 and 3 not yet played).
 
 ---
+
+## Milestone 1: MVP (core gameplay)
 
 ## Phase 0: Foundation (Unity 6)
 
@@ -100,16 +116,21 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
   - Code: `Rendering/CameraShake` on `Main Camera`, `Targetable.Flash`, `Combat/PlaceholderSfx` (`PLACEHOLDER_Zap`, `PLACEHOLDER_Riff`).
   - 3.1–3.4 passed a Play mode test with scripted attacks (2026-12-03); user check of look, sound and feel pending. Numbers are in `Assets/Data/ElectricGuitar.asset`. Chain hook: `Weapon.OnHit`.
 
+## Milestone 2: Overall game
+
 ## Phase 4: Enemies and missions
 
 - [x] **4.1 Rusher.** Melee, hops toward player on the beat.
   - `Enemies/Rusher`, data in `Assets/Data/Enemies/Rusher.asset`. Placeholder look: tinted guitarist sprite.
 - [x] **4.2 Hazard.** Ranged. Telegraph circle fills with the beat, then detonates.
   - The audio mixer: `Enemies/Hazard` + `TelegraphCircle`, data in `Assets/Data/Enemies/Mixer.asset`, sprite `Sprites/Enemies/EQ.png` (restored from the old `dev` branch, resized to 192 px wide).
-  - `Enemy Spawner` scene object places one Mixer and two Rushers until 4.3. The player refills HP at 0 until 4.3 adds a loss state. No player HP display yet (6.2); watch the Console.
+  - The player refills HP at 0; 4.3 turns that into a mission loss. No player HP display yet (6.2); watch the Console.
   - 4.1 and 4.2 passed a headless Play mode test (2026-12-04); user playtest passed.
-- [ ] **4.3 Mission manager.** Exterminate-X waves, Tier 1–3 difficulty, Win/Loss states.
+- [x] **4.3 Mission manager.** Exterminate-X waves, Tier 1–3 difficulty, Win/Loss states.
   - Data: ScriptableObjects per enemy and per tier (CLAUDE.md guardrail).
+  - Code: `Missions/MissionManager` + `MissionData` on the `Mission Manager` scene object (replaces `EnemySpawner`). Tiers in `Assets/Data/Missions/`; pick one in the `mission` field. Win = last wave cleared, Loss = player downed; the scene restarts after 4 s. Status text is a placeholder until 6.2. `TestEnemy` is deactivated.
+  - Done when: each tier can be played to a win and to a loss, and the restart works.
+  - Verified in the editor: win, loss and restart (user, 2026-12-09). Tiers 2 and 3 not yet played.
 
 ### Design: enemy health (decided 2026-12-04)
 
@@ -127,11 +148,22 @@ This file is the single source of truth for the MVP plan and status. `CLAUDE.md`
 
 - [ ] **6.1 Greybox arena.** Angled camera, beat-pulsing stage lights (URP 2D Lights), 2–3 prop covers.
 - [ ] **6.2 HUD.** HP, combo, mission progress.
-- [ ] **6.3 Hub UI and save.** Backstage hub screen, JSON save and load.
+- [ ] **6.3 Hub UI and save.** Backstage hub screen, JSON save and load of progress.
+
+## Phase 7: Game shell
+
+- [ ] **7.1 Launch and main menu.** The game starts in a menu: play (to the hub) and quit.
+- [ ] **7.2 Settings.** Change settings from the menu and keep them between launches. The list of settings is to be decided.
 
 ---
 
-## Later ideas (do not build yet)
+## Unassigned (do not build yet)
+
+Not part of either milestone. Also unassigned:
+- Long-term vision (CLAUDE.md section 1): full band classes, imported tracks with FFT analysis, group camera, Warframe-style progression.
+- From `DESIGN_PHILOSOPHY.md`: music muffling at low health, timing calibration screen.
+- Always-on-top crosshair graphic.
+- The open draw-order bug below.
 
 ### Audio middleware: FMOD (requested 2026-12-04)
 
@@ -182,5 +214,5 @@ Suspects from reading the setup (not seen as visible bugs in test renders):
 ## Working rules
 
 - The editor is installed on the host (`/home/uras/Unity/Hub/Editor/6000.3.15f1/Editor/Unity`) and can compile headless when the project is not open. The cloud container has no editor, so code there is checked by reading. Each step stays `[~]` until the user verifies it in the editor.
-- Do not start Phase N+1 until Phase N is `[x]` or the user says to skip.
+- Do not start Phase N+1 until Phase N is `[x]` or the user says to skip. Milestone 1 comes before Milestone 2.
 - Commits go to branch `unity6-upgrade-desktop` only when the user asks.

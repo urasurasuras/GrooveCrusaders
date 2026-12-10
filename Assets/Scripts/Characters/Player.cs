@@ -59,6 +59,12 @@ namespace GrooveCrusaders.Characters
             if (GameManager.Instance) GameManager.Instance.RegisterPlayerControl(this);
         }
 
+        // The GameManager outlives the scene, so a restart must not leave this player in its list.
+        private void OnDestroy()
+        {
+            if (GameManager.Instance) GameManager.Instance.DeregisterPlayerControl(this);
+        }
+
         private void OnEnable()
         {
             inputActions.Enable();

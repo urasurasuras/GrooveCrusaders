@@ -1168,7 +1168,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1297972692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3089,7 +3089,7 @@ GameObject:
   - component: {fileID: 1900000002}
   - component: {fileID: 1900000003}
   m_Layer: 0
-  m_Name: Enemy Spawner
+  m_Name: Mission Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3121,15 +3121,19 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 69b5ed65613c47f29aa807f976395a82, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GrooveCrusaders.Enemies.EnemySpawner
+  m_EditorClassIdentifier: Assembly-CSharp::GrooveCrusaders.Missions.MissionManager
   tracker: {fileID: 1067721208}
-  enemies:
-  - data: {fileID: 11400000, guid: 5ebc39c75e0b4558991b72aef8587276, type: 2}
-    position: {x: -2, y: 1}
-  - data: {fileID: 11400000, guid: 9f3c41f9d04842e78652c490dc69fe62, type: 2}
-    position: {x: 3, y: 1}
-  - data: {fileID: 11400000, guid: 9f3c41f9d04842e78652c490dc69fe62, type: 2}
-    position: {x: 3, y: -1.5}
+  mission: {fileID: 11400000, guid: 38ab8790cab04feb855f9c65778801de, type: 2}
+  spawnPoints:
+  - {x: -3, y: 1}
+  - {x: 3, y: 1}
+  - {x: 3, y: -1.5}
+  - {x: -3, y: -1.5}
+  - {x: -1, y: 1.5}
+  - {x: 1, y: 1.5}
+  - {x: -1, y: -1.5}
+  - {x: 1, y: -1.5}
+  restartSeconds: 4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

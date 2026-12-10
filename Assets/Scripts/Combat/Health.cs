@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace GrooveCrusaders.Combat
@@ -13,6 +14,9 @@ namespace GrooveCrusaders.Combat
 
         public float Current { get; private set; }
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        // Raised at 0 HP, before the object is destroyed or refilled.
+        public event Action Died;
 
         void Awake()
         {
@@ -40,6 +44,7 @@ namespace GrooveCrusaders.Combat
 
         void Die()
         {
+            Died?.Invoke();
             if (destroyOnDeath)
             {
                 Destroy(gameObject);
