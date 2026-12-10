@@ -215,4 +215,4 @@ Suspects from reading the setup (not seen as visible bugs in test renders):
 
 - The editor is installed on the host (`/home/uras/Unity/Hub/Editor/6000.3.15f1/Editor/Unity`) and can compile headless when the project is not open. The cloud container has no editor, so code there is checked by reading. Each step stays `[~]` until the user verifies it in the editor.
 - Do not start Phase N+1 until Phase N is `[x]` or the user says to skip. Milestone 1 comes before Milestone 2.
-- Commits go to branch `unity6-upgrade-desktop` only when the user asks.
+- Commit only when the user asks. Branch names follow the Conventions section of `CLAUDE.md`.

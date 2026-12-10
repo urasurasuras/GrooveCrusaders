@@ -72,3 +72,11 @@ The step-by-step plan, deliverables, status and design notes live in **`docs/MVP
 * **Aiming (2.5D Hybrid):** `Player.OnAim` records whether the aim came from the gamepad (`shortDisplayName == "RS"`), and `Crosshair.UpdateAim` (called each frame by `Player.Update`) then branches on it. With a gamepad it offsets the crosshair from the player in world XY by `aim * range`. With a mouse it raycasts from `Camera.main` with **3D** `Physics.Raycast` against the `Ground` layer's 3D `BoxCollider` (`groundMask`), even though gameplay movement uses `Rigidbody2D`. `Player.CheckAndFlip` swaps front/back sprites through `Actor.Flip` and layers the weapon behind/in front of the body by depth (`Actor.SetBehind`) based on the crosshair's world x. *(Preserve this 2.5D 3D-raycast + 2D-gameplay hybrid when implementing enemy highlight/soft-lock).*
 * **Health & Targeting:** `Health` (`Assets/Scripts/Combat/Health.cs`) holds HP (the player refills instead of being destroyed). Enemies are built at runtime from `EnemyData` assets in `Assets/Data/Enemies/` (no prefabs). `MissionManager` spawns them in waves from the tier assets in `Assets/Data/Missions/` and restarts the scene on win or loss. `Targetable` (soft-lock highlight) + `Health` on an object make it an attackable enemy.
 * **Assets & PPU:** Sprites live in `Assets/Sprites/` (characters and guitar front/back sprites in `Char/`, tile palette in `Palette/Cybernetic`, Aseprite sources in `src/`). Sprites were rescaled to a uniform PPU—keep any new sprites at that same PPU.
+
+---
+
+## 5. Conventions
+
+### Branches
+* `feature/<name>`: one branch per distinct feature.
+* `milestone/<name>`: collects a milestone's features. The user combines `feature/*` branches into it with PRs.
